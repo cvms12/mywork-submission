@@ -265,63 +265,119 @@
           Sign in with your student login, Roll No, and password to unlock <b>Shared Docs</b>, your personal assignment folder, and submissions.
         </p>
       </div>
-
+      
       <form id="loginForm" class="p-6 sm:p-8 space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="loginName" class="block text-sm font-bold text-sky-950 mb-1.5">
-              Student Login (Name) <span class="text-rose-500">*</span>
-            </label>
-            <input
-              id="loginName"
-              type="text"
-              required
-              autocomplete="username"
-              placeholder="e.g., Your Name"
-              class="input-sky w-full px-4 py-2.5 rounded-xl text-sm"
-            />
+        <div id="credentialsStage" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="loginName" class="block text-sm font-bold text-sky-950 mb-1.5">
+                Student Login (Name) <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="loginName"
+                type="text"
+                required
+                autocomplete="username"
+                placeholder="e.g., Your Name"
+                class="input-sky w-full px-4 py-2.5 rounded-xl text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="loginRollNo" class="block text-sm font-bold text-sky-950 mb-1.5">
+                Login ID (Roll No) <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="loginRollNo"
+                type="text"
+                required
+                placeholder="e.g., Your Roll No."
+                class="input-sky w-full px-4 py-2.5 rounded-xl text-sm mono"
+              />
+            </div>
           </div>
 
           <div>
-            <label for="loginRollNo" class="block text-sm font-bold text-sky-950 mb-1.5">
-              Login ID (Roll No) <span class="text-rose-500">*</span>
+            <label for="loginPass" class="block text-sm font-bold text-sky-950 mb-1.5">
+              Student Password <span class="text-rose-500">*</span>
             </label>
             <input
-              id="loginRollNo"
-              type="text"
+              id="loginPass"
+              type="password"
               required
-              placeholder="e.g., Your Roll No."
+              autocomplete="current-password"
+              placeholder="Enter your password"
               class="input-sky w-full px-4 py-2.5 rounded-xl text-sm mono"
             />
           </div>
+
+          <p class="text-xs text-sky-700/80">
+            A 6-digit verification code will be sent to your registered email address.
+          </p>
+
+          <button
+            id="loginBtn"
+            type="submit"
+            class="btn-3d-blue w-full py-3.5 px-6 rounded-xl text-white font-extrabold text-sm tracking-wide cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Send Verification Code</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
         </div>
 
-        <div>
-          <label for="loginPass" class="block text-sm font-bold text-sky-950 mb-1.5">
-            Student Password <span class="text-rose-500">*</span>
-          </label>
-          <input
-            id="loginPass"
-            type="password"
-            required
-            autocomplete="current-password"
-            placeholder="Enter your password"
-            class="input-sky w-full px-4 py-2.5 rounded-xl text-sm mono"
-          />
+        <div id="otpStage" class="hidden space-y-4">
+          <div>
+            <label for="loginOtp" class="block text-sm font-bold text-sky-950 mb-1.5">
+              Email Verification Code <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="loginOtp"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              placeholder="Enter 6-digit code"
+              class="input-sky w-full px-4 py-3 rounded-xl text-center text-lg font-bold tracking-[0.5em] mono"
+            />
+            <p class="text-xs text-sky-700/80 mt-2">
+              Check your registered email. Your verification code expires in 5 minutes.
+            </p>
+          </div>
+
+          <button
+            id="otpVerifyBtn"
+            type="submit"
+            class="btn-3d-blue w-full py-3.5 px-6 rounded-xl text-white font-extrabold text-sm tracking-wide cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Verify &amp; Launch My 3D Classroom</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button
+              id="otpBackBtn"
+              type="button"
+              class="text-sm font-bold text-sky-700 hover:text-sky-950 underline underline-offset-4"
+            >
+              Back to Login
+            </button>
+
+            <button
+              id="otpResendBtn"
+              type="button"
+              class="text-sm font-bold text-sky-700 hover:text-sky-950 underline underline-offset-4"
+            >
+              Resend Code
+            </button>
+          </div>
         </div>
 
         <div id="loginError" class="hidden rounded-xl p-3.5 text-sm bg-rose-50 text-rose-800 border border-rose-200"></div>
-
-        <button
-          id="loginBtn"
-          type="submit"
-          class="btn-3d-blue w-full py-3.5 px-6 rounded-xl text-white font-extrabold text-sm tracking-wide cursor-pointer flex items-center justify-center gap-2"
-        >
-          <span>Launch My 3D Classroom &amp; Folders</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
-        </button>
       </form>
     </section>
 
@@ -711,24 +767,52 @@
     const loginCard = document.getElementById('loginCard');
     const portalWorkspace = document.getElementById('portalWorkspace');
     const loginForm = document.getElementById('loginForm');
+
     const loginNameInput = document.getElementById('loginName');
     const loginRollNoInput = document.getElementById('loginRollNo');
     const loginPassInput = document.getElementById('loginPass');
+    const loginOtpInput = document.getElementById('loginOtp');
+
+    const credentialsStage = document.getElementById('credentialsStage');
+    const otpStage = document.getElementById('otpStage');
+
     const loginError = document.getElementById('loginError');
     const loginBtn = document.getElementById('loginBtn');
+    const otpVerifyBtn = document.getElementById('otpVerifyBtn');
+    const otpBackBtn = document.getElementById('otpBackBtn');
+    const otpResendBtn = document.getElementById('otpResendBtn');
+
     const logoutBtn = document.getElementById('logoutBtn');
     const assignmentsPdfListEl = document.getElementById('assignmentsPdfList');
     const refreshAssignmentsBtn = document.getElementById('refreshAssignmentsBtn');
 
+    const STUDENT_SESSION_KEY = 'classDropStudentSession';
+
     let authSession = {
       studentName: '',
-      studentPass: '',
       rollNo: '',
-      studentFolder: ''
+      studentFolder: '',
+      sessionToken: '',
+      expiresAt: 0
     };
 
+    let otpRequestedForName = '';
+
     function showLoginError(msg) {
-      loginError.classList.remove('hidden');
+      loginError.classList.remove(
+        'hidden',
+        'bg-emerald-50',
+        'text-emerald-700',
+        'border-emerald-200'
+      );
+
+      loginError.classList.add(
+        'bg-rose-50',
+        'text-rose-700',
+        'border',
+        'border-rose-200'
+      );
+
       loginError.textContent = msg;
     }
 
@@ -737,10 +821,72 @@
       loginError.textContent = '';
     }
 
-    function getStudentAuthQuery() {
-      return `&studentName=${encodeURIComponent(authSession.studentName)}&studentId=${encodeURIComponent(authSession.rollNo)}&studentPass=${encodeURIComponent(authSession.studentPass)}`;
+    function showLoginSuccess(msg) {
+      loginError.classList.remove(
+        'hidden',
+        'bg-rose-50',
+        'text-rose-700',
+        'border-rose-200'
+      );
+
+      loginError.classList.add(
+        'bg-emerald-50',
+        'text-emerald-700',
+        'border',
+        'border-emerald-200'
+      );
+
+      loginError.textContent = msg;
+    }
+    
+    function showOtpStage() {
+      credentialsStage.classList.add('hidden');
+      otpStage.classList.remove('hidden');
+
+      loginNameInput.disabled = true;
+      loginRollNoInput.disabled = true;
+      loginPassInput.disabled = true;
+
+      loginOtpInput.disabled = false;
+      loginOtpInput.required = true;
+      loginOtpInput.value = '';
+
+      hideLoginError();
+      loginOtpInput.focus();
     }
 
+    function showCredentialsStage() {
+      otpStage.classList.add('hidden');
+      credentialsStage.classList.remove('hidden');
+
+      loginNameInput.disabled = false;
+      loginRollNoInput.disabled = false;
+      loginPassInput.disabled = false;
+
+      loginOtpInput.disabled = true;
+      loginOtpInput.required = false;
+      loginOtpInput.value = '';
+
+      otpRequestedForName = '';
+
+      hideLoginError();
+    }
+
+    // Keep the OTP input limited to six digits.
+    loginOtpInput.addEventListener('input', () => {
+      loginOtpInput.value = loginOtpInput.value
+        .replace(/\D/g, '')
+        .slice(0, 6);
+    });
+
+    // Return to the student credential screen.
+    otpBackBtn.addEventListener('click', () => {
+      showCredentialsStage();
+    });
+
+    // Initial login screen state.
+    showCredentialsStage();
+    
     function renderPdfRow(file) {
       const safeName = escapeHtml(file.name);
       const safeScope = escapeHtml(file.scope || 'shared');
@@ -776,21 +922,49 @@
     }
 
     async function fetchAuthorizedFolders() {
-      if (!authSession.studentName || !authSession.rollNo || !authSession.studentPass) {
+      if (!authSession.sessionToken) {
         return { ok: false, error: 'Please sign in first.' };
       }
-      const url = `${config.relay}?action=listAssignments&repo=${encodeURIComponent(config.repo)}&assignment=${encodeURIComponent(config.assignment)}${getStudentAuthQuery()}`;
-      const res = await fetch(url);
+
+      if (authSession.expiresAt <= Date.now()) {
+        localStorage.removeItem(STUDENT_SESSION_KEY);
+        return {
+          ok: false,
+          authenticated: false,
+          error: 'Your session has expired. Please log in again.'
+        };
+      }
+
+      const res = await fetch(config.relay, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          mode: 'listAssignments',
+          repo: config.repo,
+          assignment: config.assignment,
+          sessionToken: authSession.sessionToken
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`Server responded with status ${res.status}`);
+      }
+
       return await res.json();
     }
 
     async function loadPublishedPdfs() {
-      if (!authSession.studentName || !authSession.rollNo || !authSession.studentPass) {
+      if (!authSession.sessionToken) {
         return;
       }
+
       assignmentsPdfListEl.innerHTML = '<div class="text-sky-700 font-semibold">Loading folders...</div>';
+
       try {
         const data = await fetchAuthorizedFolders();
+
         if (!data.ok) {
           throw new Error(data.error || 'Could not load folders.');
         }
@@ -835,24 +1009,58 @@
         `;
 
         assignmentsPdfListEl.innerHTML = sharedSectionHtml + personalSectionHtml;
+
       } catch (err) {
         assignmentsPdfListEl.innerHTML = `<span class="text-rose-600">Error loading folders: ${escapeHtml(err.message)}</span>`;
       }
     }
 
     async function fetchPdfBytes(fileName, scope) {
-      const url = `${config.relay}?action=downloadPdf&repo=${encodeURIComponent(config.repo)}&assignment=${encodeURIComponent(config.assignment)}&file=${encodeURIComponent(fileName)}&scope=${encodeURIComponent(scope || 'shared')}${getStudentAuthQuery()}`;
-      const res = await fetch(url);
+      if (!authSession.sessionToken) {
+        throw new Error('Please sign in first.');
+      }
+
+      if (authSession.expiresAt <= Date.now()) {
+        localStorage.removeItem(STUDENT_SESSION_KEY);
+        throw new Error('Your session has expired. Please log in again.');
+      }
+
+      const res = await fetch(config.relay, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          mode: 'downloadPdf',
+          repo: config.repo,
+          assignment: config.assignment,
+          file: fileName,
+          scope: scope || 'shared',
+          sessionToken: authSession.sessionToken
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`Server responded with status ${res.status}`);
+      }
+
       const data = await res.json();
+
       if (!data.ok || !data.base64) {
         throw new Error(data.error || 'Could not fetch PDF.');
       }
+
       const binaryStr = atob(data.base64);
       const bytes = new Uint8Array(binaryStr.length);
+
       for (let i = 0; i < binaryStr.length; i++) {
         bytes[i] = binaryStr.charCodeAt(i);
       }
-      return { name: data.name || fileName, bytes };
+
+      return {
+        name: data.name || fileName,
+        bytes
+      };
     }
 
     async function downloadPublishedPdf(fileName, scope, btnEl) {
@@ -1214,10 +1422,7 @@
       }
     });
 
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      hideLoginError();
-
+    async function requestStudentOtp() {
       const studentName = loginNameInput.value.trim();
       const studentRollNo = loginRollNoInput.value.trim().toUpperCase();
       const studentPass = loginPassInput.value;
@@ -1226,64 +1431,200 @@
         showLoginError('Please enter your Student Login, Roll No, and Student Password.');
         return;
       }
+
       if (!config.relay) {
         showLoginError('Relay URL not configured.');
         return;
       }
 
       loginBtn.disabled = true;
-      loginBtn.innerHTML = '<span>Unlocking 3D Classroom...</span>';
-
-      authSession = {
-        studentName,
-        studentPass,
-        rollNo: studentRollNo,
-        studentFolder: ''
-      };
+      loginBtn.innerHTML = '<span>Sending Verification Code...</span>';
 
       try {
-        const data = await fetchAuthorizedFolders();
-        if (!data.ok || !data.authenticated) {
-          throw new Error(data.error || 'Invalid login credentials.');
-        }
-        if (data.rollNo && data.rollNo.toUpperCase() !== studentRollNo) {
-          throw new Error(`Roll No mismatch. Expected ${data.rollNo} for ${data.studentName || studentName}.`);
+        const resp = await fetch(config.relay, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            mode: 'requestOtp',
+            role: 'student',
+            studentName: studentName,
+            studentId: studentRollNo,
+            studentPass: studentPass
+          })
+        });
+
+        if (!resp.ok) {
+          throw new Error(`Server responded with status ${resp.status}`);
         }
 
-        authSession.studentName = data.studentName || studentName;
-        authSession.rollNo = data.rollNo || studentRollNo;
-        authSession.studentFolder = data.studentFolder || '';
+        const result = await resp.json();
+
+        if (!result.ok) {
+          throw new Error(result.error || 'Could not send verification code.');
+        }
+
+        otpRequestedForName = studentName.toLowerCase();
+        loginPassInput.value = '';
+
+        showOtpStage();
+        showLoginSuccess(result.message || 'Verification code sent to your registered email.');
+
+      } catch (err) {
+        showLoginError(err.message);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<span>Send Verification Code</span>';
+      }
+    }
+
+    async function verifyStudentOtp() {
+      const otp = loginOtpInput.value.trim();
+
+      if (!/^\d{6}$/.test(otp)) {
+        showLoginError('Please enter the complete 6-digit verification code.');
+        return;
+      }
+
+      if (!config.relay) {
+        showLoginError('Relay URL not configured.');
+        return;
+      }
+
+      otpVerifyBtn.disabled = true;
+      otpVerifyBtn.innerHTML = '<span>Verifying Code...</span>';
+
+      try {
+        const resp = await fetch(config.relay, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            mode: 'verifyOtp',
+            role: 'student',
+            studentName: otpRequestedForName,
+            otp: otp
+          })
+        });
+
+        if (!resp.ok) {
+          throw new Error(`Server responded with status ${resp.status}`);
+        }
+
+        const result = await resp.json();
+
+        if (!result.ok || !result.sessionToken) {
+          throw new Error(result.error || 'Verification failed.');
+        }
+
+        authSession = {
+          studentName: loginNameInput.value.trim(),
+          rollNo: loginRollNoInput.value.trim().toUpperCase(),
+          studentFolder: '',
+          sessionToken: result.sessionToken,
+          expiresAt: Number(result.expiresAt)
+        };
+
+        if (!authSession.expiresAt || authSession.expiresAt <= Date.now()) {
+          throw new Error('The server returned an invalid session expiry.');
+        }
+
+        localStorage.setItem(
+          STUDENT_SESSION_KEY,
+          JSON.stringify(authSession)
+        );
 
         loginCard.classList.add('hidden');
         portalWorkspace.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
+
         await loadPublishedPdfs();
+
       } catch (err) {
-        authSession = { studentName: '', studentPass: '', rollNo: '', studentFolder: '' };
+        localStorage.removeItem(STUDENT_SESSION_KEY);
+
+        authSession = {
+          studentName: '',
+          rollNo: '',
+          studentFolder: '',
+          sessionToken: '',
+          expiresAt: 0
+        };
+
         showLoginError(err.message);
       } finally {
-        loginBtn.disabled = false;
-        loginBtn.innerHTML = `
-          <span>Launch My 3D Classroom &amp; Folders</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
-        `;
+
+        
+        otpVerifyBtn.disabled = false;
+        otpVerifyBtn.innerHTML = '<span>Verify &amp; Launch My 3D Classroom</span>';
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideLoginError();
+
+      if (!credentialsStage.classList.contains('hidden')) {
+        await requestStudentOtp();
+      } else {
+        await verifyStudentOtp();
       }
     });
 
-    logoutBtn.addEventListener('click', () => {
-      authSession = { studentName: '', studentPass: '', rollNo: '', studentFolder: '' };
+    otpResendBtn.addEventListener('click', () => {
+      showCredentialsStage();
+      showLoginError('Please re-enter your password to request a new verification code.');
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      const sessionToken = authSession.sessionToken;
+
+      try {
+        if (sessionToken && config.relay) {
+          await fetch(config.relay, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({
+              mode: 'logoutSession',
+              sessionToken: sessionToken
+            })
+          });
+        }
+      } catch (err) {
+        console.error('Logout request failed:', err);
+      }
+
+      localStorage.removeItem(STUDENT_SESSION_KEY);
+
+      authSession = {
+        studentName: '',
+        rollNo: '',
+        studentFolder: '',
+        sessionToken: '',
+        expiresAt: 0
+      };
+
+      loginNameInput.value = '';
+      loginRollNoInput.value = '';
       loginPassInput.value = '';
+      loginOtpInput.value = '';
+
+      showCredentialsStage();
+
       selectedFiles = [];
       renderFileList();
+
       statusBox.classList.add('hidden');
       pdfStudioPanel.classList.add('hidden');
       portalWorkspace.classList.add('hidden');
       logoutBtn.classList.add('hidden');
       loginCard.classList.remove('hidden');
     });
-
+    
     refreshAssignmentsBtn.addEventListener('click', loadPublishedPdfs);
 
     const dropZone = document.getElementById('dropZone');
@@ -1315,8 +1656,8 @@
 
     function addFiles(files) {
       for (const file of files) {
-        if (file.size > 20 * 1024 * 1024) {
-          showStatus(`"${file.name}" exceeds the 20 MB per-file limit.`, 'error');
+        if (file.size > 2 * 1024 * 1024) {
+          showStatus(`"${file.name}" exceeds the 2 MB per-file limit.`, 'error');
           continue;
         }
         if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
@@ -1394,10 +1735,18 @@
 
     document.getElementById('submissionForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!authSession.studentName || !authSession.rollNo || !authSession.studentPass) {
+
+      if (!authSession.sessionToken) {
         showStatus('Please sign in first before submitting work.', 'error');
         return;
       }
+
+      if (authSession.expiresAt <= Date.now()) {
+        localStorage.removeItem(STUDENT_SESSION_KEY);
+        showStatus('Your session has expired. Please log in again.', 'error');
+        return;
+      }
+
       if (!selectedFiles.length) {
         showStatus('Please attach at least one file before submitting.', 'error');
         return;
@@ -1408,8 +1757,10 @@
 
       try {
         const encodedFiles = [];
+
         for (const f of selectedFiles) {
           const b64 = await fileToBase64(f);
+
           encodedFiles.push({
             name: f.name,
             size: f.size,
@@ -1419,11 +1770,10 @@
         }
 
         const payload = {
+          mode: 'submitAssignment',
           repo: config.repo,
           assignment: config.assignment,
-          studentName: authSession.studentName,
-          studentPass: authSession.studentPass,
-          studentId: authSession.rollNo,
+          sessionToken: authSession.sessionToken,
           notes: document.getElementById('studentNotes').value.trim(),
           submittedAt: new Date().toISOString(),
           files: encodedFiles
@@ -1431,7 +1781,9 @@
 
         const resp = await fetch(config.relay, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
           body: JSON.stringify(payload)
         });
 
@@ -1440,6 +1792,7 @@
         }
 
         const result = await resp.json();
+
         if (!result.ok) {
           throw new Error(result.error || 'Submission rejected by relay.');
         }
@@ -1448,11 +1801,14 @@
           `<strong>Submitted Successfully!</strong><br/>Thank you, <b>${escapeHtml(authSession.studentName)}</b> (${escapeHtml(authSession.rollNo)}). Your work was delivered to <b>${escapeHtml(result.folder || config.assignment)}</b>.`,
           'success'
         );
+
         selectedFiles = [];
         renderFileList();
         document.getElementById('studentNotes').value = '';
+
       } catch (err) {
         showStatus(`<strong>Upload Failed:</strong> ${escapeHtml(err.message)}`, 'error');
+
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = `
@@ -1463,6 +1819,87 @@
         `;
       }
     });
+    // Restore an existing student session when the portal is reopened.
+    async function restoreStudentSession() {
+      const savedSession = localStorage.getItem(STUDENT_SESSION_KEY);
+
+      if (!savedSession) {
+        return;
+      }
+
+      try {
+        const stored = JSON.parse(savedSession);
+
+        if (
+          !stored.sessionToken ||
+          !stored.expiresAt ||
+          Number(stored.expiresAt) <= Date.now()
+        ) {
+          throw new Error('Session expired.');
+        }
+
+        authSession = {
+          studentName: stored.studentName || '',
+          rollNo: stored.rollNo || '',
+          studentFolder: stored.studentFolder || '',
+          sessionToken: stored.sessionToken,
+          expiresAt: Number(stored.expiresAt)
+        };
+
+        const data = await fetchAuthorizedFolders();
+
+        if (!data.ok || !data.authenticated) {
+          throw new Error(data.error || 'Session is no longer valid.');
+        }
+
+        authSession.studentName = data.studentName || authSession.studentName;
+        authSession.rollNo = data.rollNo || authSession.rollNo;
+        authSession.studentFolder = data.studentFolder || '';
+
+        localStorage.setItem(
+          STUDENT_SESSION_KEY,
+          JSON.stringify(authSession)
+        );
+
+        const folderData = await fetchAuthorizedFolders();
+
+        if (!folderData.ok || !folderData.authenticated) {
+          throw new Error(
+            folderData.error || 'Session validation failed. Please log in again.'
+          );
+        }
+
+        authSession.studentName = folderData.studentName || authSession.studentName;
+        authSession.rollNo = folderData.rollNo || authSession.rollNo;
+        authSession.studentFolder = folderData.studentFolder || '';
+
+        localStorage.setItem(
+          STUDENT_SESSION_KEY,
+          JSON.stringify(authSession)
+        );
+
+        loginCard.classList.add('hidden');
+        portalWorkspace.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+
+        await loadPublishedPdfs();
+
+      } catch (err) {
+        localStorage.removeItem(STUDENT_SESSION_KEY);
+
+        authSession = {
+          studentName: '',
+          rollNo: '',
+          studentFolder: '',
+          sessionToken: '',
+          expiresAt: 0
+        };
+
+        showCredentialsStage();
+      }
+    }
+
+    restoreStudentSession();
   </script>
 </body>
 </html>
