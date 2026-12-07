@@ -470,6 +470,126 @@
         </div>
       </div>
 
+      <!-- 8D Monthly Scholar Rewards & Cashback Wallet (1 Pt = ₹1 | Max ₹500/mo) -->
+      <div id="rewardsWalletCard" class="glass-card tilt-card rounded-3xl overflow-hidden border-2 border-amber-300/80">
+        <div class="p-6 sm:p-8 bg-gradient-to-br from-amber-50/95 via-white to-sky-50/90">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+                <span>★ Scholar Cashback Vault &bull; 1 Point = ₹1</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-sky-950">
+                Monthly Reward Balance: <span id="walletAvailablePts" class="text-amber-600">0 Pts</span>
+                <span class="text-sm font-bold text-sky-700">(<span id="walletAvailableInr">₹0</span> Value)</span>
+              </h3>
+              <p class="text-xs text-sky-800/85">
+                Score <b>&ge; 90%</b> to earn <b>+100 Pts (₹100)</b> or <b>80%–89%</b> for <b>+30 Pts (₹30)</b>. Redeem up to <b>500 Pts (₹500)</b> every month!
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="openRedeemModal()"
+                id="openRedeemBtn"
+                class="btn-3d-blue px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold tracking-wide cursor-pointer flex items-center gap-2"
+              >
+                <span>Redeem Points (₹)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Monthly ₹500 Cap Progress Meter -->
+          <div class="mt-5 p-4 rounded-2xl bg-white/90 border border-sky-200/90 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+              <span class="text-sky-900" id="walletMonthLabel">Current Month Cap</span>
+              <span class="text-sky-700">
+                Earned: <b id="walletEarnedMonth">0</b> / 500 Pts &bull; Redeemed: <b id="walletRedeemedMonth">0</b> Pts
+              </span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-sky-100 overflow-hidden p-0.5 border border-sky-200">
+              <div id="walletProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-sky-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">&ge; 90% Score = +100 Pts (₹100)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">80–89% Score = +30 Pts (₹30)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">Use on Fee Concession &bull; Services &bull; Gift Cards</span>
+            </div>
+          </div>
+
+          <!-- Recent Earned & Redeemed Activity -->
+          <div id="walletActivityBox" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Redeem Rewards Modal -->
+      <div id="redeemModal" class="hidden fixed inset-0 z-50 bg-sky-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-sky-200">
+          <div class="px-6 py-4 bg-gradient-to-r from-sky-600 to-blue-700 text-white flex items-center justify-between">
+            <div>
+              <h4 class="text-base font-extrabold">Redeem Scholar Points</h4>
+              <p class="text-[11px] text-sky-100">1 Point = ₹1 &bull; Max ₹500 per month</p>
+            </div>
+            <button type="button" onclick="closeRedeemModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">&times;</button>
+          </div>
+          <form id="redeemForm" class="p-6 space-y-4 text-sm">
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-semibold flex items-center justify-between">
+              <span>Available to Redeem:</span>
+              <span id="modalAvailablePts" class="font-extrabold text-sm text-amber-700">0 Pts (₹0)</span>
+            </div>
+
+            <div>
+              <label for="redeemCategory" class="block text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1.5">
+                Choose Reward Option
+              </label>
+              <select id="redeemCategory" class="input-sky w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+                <option value="Fee Concession">Monthly Fee Concession (₹ Off Tuition)</option>
+                <option value="Academy Services">Academy Services / Extra Doubt Sessions</option>
+                <option value="Gift Card">Student Gift Card Voucher</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="redeemPointsInput" class="block text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1.5">
+                Points to Redeem (1 Pt = ₹1)
+              </label>
+              <input
+                id="redeemPointsInput"
+                type="number"
+                min="1"
+                max="500"
+                required
+                placeholder="e.g., 100"
+                class="input-sky w-full px-3.5 py-2.5 rounded-xl text-sm font-bold mono"
+              />
+            </div>
+
+            <div>
+              <label for="redeemNoteInput" class="block text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1.5">
+                Preference / Note <span class="font-normal text-sky-600">(Optional)</span>
+              </label>
+              <input
+                id="redeemNoteInput"
+                type="text"
+                placeholder="e.g., Apply to December fee or Amazon gift card"
+                class="input-sky w-full px-3.5 py-2.5 rounded-xl text-sm"
+              />
+            </div>
+
+            <div id="redeemFeedback" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" onclick="closeRedeemModal()" class="px-4 py-2.5 rounded-xl border border-sky-200 text-sky-800 text-xs font-bold hover:bg-sky-50 cursor-pointer">
+                Cancel
+              </button>
+              <button type="submit" id="confirmRedeemBtn" class="btn-3d-blue px-5 py-2.5 rounded-xl text-white text-xs font-extrabold cursor-pointer">
+                Confirm Redemption
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <!-- Shared Docs & Personal Assignment PDFs -->
       <div class="glass-card tilt-card rounded-3xl overflow-hidden">
         <div class="px-6 sm:px-8 py-5 bg-gradient-to-r from-sky-100/80 via-sky-50/80 to-white border-b border-sky-200/70 flex items-center justify-between gap-3">
@@ -1417,11 +1537,155 @@
 
         cachedPublishedFiles = Array.isArray(data.files) ? data.files : [];
         renderOrganizedFolders();
+        loadStudentRewards();
 
       } catch (err) {
         assignmentsPdfListEl.innerHTML = `<span class="text-rose-600">Error loading folders: ${escapeHtml(err.message)}</span>`;
       }
     }
+
+    let currentStudentWallet = {
+      monthLabel: '',
+      monthlyCap: 500,
+      earnedThisMonth: 0,
+      redeemedThisMonth: 0,
+      availablePoints: 0,
+      entries: [],
+      redemptions: []
+    };
+
+    async function loadStudentRewards() {
+      if (!authSession.sessionToken) return;
+      try {
+        const res = await fetch(config.relay, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            mode: 'getStudentRewards',
+            sessionToken: authSession.sessionToken
+          })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.ok && data.wallet) {
+          currentStudentWallet = data.wallet;
+          renderRewardsWallet();
+        }
+      } catch (err) {
+        console.warn('Could not load student rewards:', err);
+      }
+    }
+
+    function renderRewardsWallet() {
+      const w = currentStudentWallet;
+      const avail = Number(w.availablePoints || 0);
+      const earned = Number(w.earnedThisMonth || 0);
+      const redeemed = Number(w.redeemedThisMonth || 0);
+      const cap = Number(w.monthlyCap || 500);
+
+      document.getElementById('walletAvailablePts').textContent = `${avail} Pts`;
+      document.getElementById('walletAvailableInr').textContent = `₹${avail}`;
+      document.getElementById('walletMonthLabel').textContent = `${w.monthLabel || 'This Month'} Cap (Max ₹${cap}/mo)`;
+      document.getElementById('walletEarnedMonth').textContent = earned;
+      document.getElementById('walletRedeemedMonth').textContent = redeemed;
+
+      const pct = Math.min(100, Math.round((earned / cap) * 100));
+      document.getElementById('walletProgressBar').style.width = `${pct}%`;
+
+      const activityBox = document.getElementById('walletActivityBox');
+      const earnedHtml = (w.entries && w.entries.length)
+        ? w.entries.slice(0, 3).map(e => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950">
+              <span class="truncate pr-2"><b>+${e.points} Pts (₹${e.points})</b> &bull; ${escapeHtml(e.assignment)} (${e.percentage}%)</span>
+              <span class="text-[10px] font-bold text-emerald-700 shrink-0">${escapeHtml(e.tier.split(' ')[0])}</span>
+            </div>
+          `).join('')
+        : `<div class="px-3 py-2 rounded-xl bg-white/80 border border-sky-200 text-sky-700">Score 80%+ on an evaluated assignment to unlock monthly reward points!</div>`;
+
+      const redeemedHtml = (w.redemptions && w.redemptions.length)
+        ? w.redemptions.slice(0, 3).map(r => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-950">
+              <span class="truncate pr-2"><b>-₹${r.rupees}</b> &bull; ${escapeHtml(r.category)}</span>
+              <span class="mono text-[10px] font-bold text-amber-800 shrink-0">${escapeHtml(r.id)}</span>
+            </div>
+          `).join('')
+        : `<div class="px-3 py-2 rounded-xl bg-white/80 border border-sky-200 text-sky-700">No points redeemed yet this month.</div>`;
+
+      activityBox.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">Points Earned This Month</div>
+          ${earnedHtml}
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">Monthly Redemptions</div>
+          ${redeemedHtml}
+        </div>
+      `;
+    }
+
+    function openRedeemModal() {
+      const avail = Number(currentStudentWallet.availablePoints || 0);
+      document.getElementById('modalAvailablePts').textContent = `${avail} Pts (₹${avail})`;
+      const inp = document.getElementById('redeemPointsInput');
+      inp.max = Math.max(1, avail);
+      inp.value = avail > 0 ? Math.min(avail, 100) : '';
+      const fb = document.getElementById('redeemFeedback');
+      fb.classList.add('hidden');
+      document.getElementById('redeemModal').classList.remove('hidden');
+    }
+
+    function closeRedeemModal() {
+      document.getElementById('redeemModal').classList.add('hidden');
+    }
+
+    document.getElementById('redeemForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('redeemFeedback');
+      const btn = document.getElementById('confirmRedeemBtn');
+      const category = document.getElementById('redeemCategory').value;
+      const points = Number(document.getElementById('redeemPointsInput').value || 0);
+      const note = document.getElementById('redeemNoteInput').value.trim();
+
+      if (points <= 0 || points > currentStudentWallet.availablePoints) {
+        fb.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.textContent = `Please enter between 1 and ${currentStudentWallet.availablePoints} points.`;
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Redeeming...';
+      try {
+        const res = await fetch(config.relay, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            mode: 'redeemStudentRewards',
+            sessionToken: authSession.sessionToken,
+            category: category,
+            points: points,
+            note: note
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Redemption failed.');
+
+        currentStudentWallet = data.wallet;
+        renderRewardsWallet();
+        fb.className = 'rounded-xl p-3 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.textContent = data.message;
+        fb.classList.remove('hidden');
+        document.getElementById('redeemNoteInput').value = '';
+        setTimeout(closeRedeemModal, 1400);
+      } catch (err) {
+        fb.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.textContent = err.message;
+        fb.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm Redemption';
+      }
+    });
 
     async function fetchPdfBytes(fileName, scope, month) {
       if (!authSession.sessionToken) {
