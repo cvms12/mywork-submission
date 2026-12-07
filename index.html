@@ -159,6 +159,54 @@
     .month-group.collapsed .month-group-body {
       display: none;
     }
+
+    /* 8D Interactive Folder Vault Cards */
+    .folder-8d-grid {
+      perspective: 1100px;
+    }
+
+    .folder-8d-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.85) 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.9);
+      box-shadow:
+        0 18px 35px -12px rgba(2, 132, 199, 0.28),
+        0 6px 0 #7dd3fc,
+        inset 0 2px 0 rgba(255, 255, 255, 1);
+    }
+
+    .folder-8d-card:hover {
+      transform: translateY(-6px) rotateX(4deg) rotateY(-3deg) scale(1.015);
+      box-shadow:
+        0 26px 45px -12px rgba(2, 132, 199, 0.42),
+        0 9px 0 #38bdf8,
+        inset 0 2px 0 rgba(255, 255, 255, 1);
+    }
+
+    .folder-8d-card:active {
+      transform: translateY(2px) scale(0.99);
+      box-shadow:
+        0 8px 18px -6px rgba(2, 132, 199, 0.35),
+        0 3px 0 #38bdf8;
+    }
+
+    .folder-8d-icon {
+      transform: translateZ(18px);
+      box-shadow:
+        0 10px 20px -5px rgba(3, 105, 161, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    @keyframes vaultSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .vault-view-enter {
+      animation: vaultSlideIn 0.24s ease-out forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between sky-grid-bg">
@@ -901,6 +949,7 @@
 
     let cachedPublishedFiles = [];
     let selectedMonthFilter = 'ALL';
+    let activeVaultFolderKey = null; // null = 8D Folder Lobby, or 'shared' | 'student' | 'month:<mKey>'
 
     function formatMonthLabel(rawMonth) {
       const m = String(rawMonth || '').trim();
@@ -919,6 +968,18 @@
 
     function escapeJsArg(str) {
       return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function openVaultFolder(folderKey) {
+      activeVaultFolderKey = folderKey;
+      selectedMonthFilter = 'ALL';
+      renderOrganizedFolders();
+    }
+
+    function closeVaultFolder() {
+      activeVaultFolderKey = null;
+      selectedMonthFilter = 'ALL';
+      renderOrganizedFolders();
     }
 
     function setStudentMonthFilter(monthKey) {
@@ -1030,6 +1091,9 @@
     }
 
     function renderOrganizedFolders() {
+      const sharedAll = cachedPublishedFiles.filter(f => f.scope === 'shared');
+      const personalAll = cachedPublishedFiles.filter(f => f.scope === 'student');
+
       const monthCounts = {};
       cachedPublishedFiles.forEach(f => {
         const key = String(f.month || '').trim();
@@ -1040,69 +1104,258 @@
         getMonthSortKey(b).localeCompare(getMonthSortKey(a))
       );
 
-      if (selectedMonthFilter !== 'ALL' && !(selectedMonthFilter in monthCounts)) {
+      // ---------------------------------------------------------------------
+      // VIEW 1: 8D INTERACTIVE FOLDER LOBBY (Default upon login)
+      // ---------------------------------------------------------------------
+      if (!activeVaultFolderKey) {
+        const personalTitle = authSession.studentFolder || 'Personal Folder';
+
+        const primaryCardsHtml = `
+          <div class="vault-view-enter space-y-6">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">
+                  Primary Class Vaults &bull; Click a Folder to Open
+                </span>
+                <span class="text-xs font-bold text-sky-600">${cachedPublishedFiles.length} Total Files</span>
+              </div>
+
+              <div class="folder-8d-grid grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <!-- 8D Button 1: Shared Docs -->
+                <button
+                  type="button"
+                  onclick="openVaultFolder('shared')"
+                  class="folder-8d-card group text-left rounded-3xl p-5 sm:p-6 cursor-pointer flex items-center gap-4"
+                >
+                  <div class="folder-8d-icon w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-400 via-sky-600 to-blue-700 text-white flex items-center justify-center shrink-0 border border-sky-200">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-100 text-sky-800 border border-sky-200">Class Shared</span>
+                      <span class="text-xs font-extrabold text-sky-700">${sharedAll.length} ${sharedAll.length === 1 ? 'file' : 'files'}</span>
+                    </div>
+                    <h4 class="text-base sm:text-lg font-extrabold text-sky-950 mt-1 truncate group-hover:text-sky-700 transition">
+                      Shared Docs
+                    </h4>
+                    <p class="text-xs text-sky-700/85 mt-0.5 truncate">All-class worksheets &amp; notes</p>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-sky-100 group-hover:bg-sky-600 group-hover:text-white text-sky-700 flex items-center justify-center transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </button>
+
+                <!-- 8D Button 2: Student Personal Folder -->
+                <button
+                  type="button"
+                  onclick="openVaultFolder('student')"
+                  class="folder-8d-card group text-left rounded-3xl p-5 sm:p-6 cursor-pointer flex items-center gap-4"
+                >
+                  <div class="folder-8d-icon w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500 text-white flex items-center justify-center shrink-0 border border-indigo-200">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 11a2 2 0 100-4 2 2 0 000 4zm-3 5a3 3 0 016 0" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-indigo-100 text-indigo-800 border border-indigo-200">Personal Vault</span>
+                      <span class="text-xs font-extrabold text-indigo-700">${personalAll.length} ${personalAll.length === 1 ? 'file' : 'files'}</span>
+                    </div>
+                    <h4 class="text-base sm:text-lg font-extrabold text-sky-950 mt-1 truncate group-hover:text-blue-700 transition">
+                      ${escapeHtml(personalTitle)}
+                    </h4>
+                    <p class="text-xs text-sky-700/85 mt-0.5 truncate">Your private assigned sheets</p>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-indigo-100 group-hover:bg-blue-600 group-hover:text-white text-indigo-700 flex items-center justify-center transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            ${availableMonths.length ? `
+              <div>
+                <div class="mb-3">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">
+                    Quick Jump by Month &bull; 8D Archive Folders
+                  </span>
+                </div>
+                <div class="folder-8d-grid grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  ${availableMonths.map(mKey => `
+                    <button
+                      type="button"
+                      onclick="openVaultFolder('month:${escapeJsArg(mKey)}')"
+                      class="folder-8d-card group text-left rounded-2xl p-4 cursor-pointer flex items-center gap-3.5"
+                    >
+                      <div class="folder-8d-icon w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 text-white flex items-center justify-center shrink-0 border border-sky-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="font-extrabold text-sky-950 text-sm truncate group-hover:text-sky-700">
+                          ${escapeHtml(formatMonthLabel(mKey))}
+                        </div>
+                        <div class="text-[11px] font-bold text-sky-600 mt-0.5">
+                          ${monthCounts[mKey]} ${monthCounts[mKey] === 1 ? 'Assignment' : 'Assignments'}
+                        </div>
+                      </div>
+                      <span class="text-sky-500 group-hover:translate-x-0.5 transition font-extrabold">&rarr;</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        assignmentsPdfListEl.innerHTML = primaryCardsHtml;
+        return;
+      }
+
+      // ---------------------------------------------------------------------
+      // VIEW 2: OPENED FOLDER SPACE (Dedicated view when an 8D card is clicked)
+      // ---------------------------------------------------------------------
+      const isMonthView = activeVaultFolderKey.startsWith('month:');
+      const targetMonthKey = isMonthView ? activeVaultFolderKey.slice(6) : null;
+
+      let folderBannerTitle = 'Shared Docs';
+      let folderBannerSubtitle = 'All-class shared worksheets & study materials';
+      if (activeVaultFolderKey === 'student') {
+        folderBannerTitle = authSession.studentFolder || 'Personal Folder';
+        folderBannerSubtitle = 'Your personal assigned documents';
+      } else if (isMonthView) {
+        folderBannerTitle = `${formatMonthLabel(targetMonthKey)} Archive`;
+        folderBannerSubtitle = 'All Shared & Personal assignments from this month';
+      }
+
+      // Filter files for the opened folder space
+      let scopedFiles = cachedPublishedFiles;
+      if (activeVaultFolderKey === 'shared') {
+        scopedFiles = sharedAll;
+      } else if (activeVaultFolderKey === 'student') {
+        scopedFiles = personalAll;
+      } else if (isMonthView) {
+        scopedFiles = cachedPublishedFiles.filter(f => String(f.month || '').trim() === targetMonthKey);
+      }
+
+      // Sub-month filter pills when inside Shared Docs or Personal Folder
+      const subMonthCounts = {};
+      scopedFiles.forEach(f => {
+        const k = String(f.month || '').trim();
+        subMonthCounts[k] = (subMonthCounts[k] || 0) + 1;
+      });
+      const subMonths = Object.keys(subMonthCounts).sort((a, b) =>
+        getMonthSortKey(b).localeCompare(getMonthSortKey(a))
+      );
+
+      if (selectedMonthFilter !== 'ALL' && !(selectedMonthFilter in subMonthCounts)) {
         selectedMonthFilter = 'ALL';
       }
 
-      const filterBarHtml = availableMonths.length ? `
-        <div class="flex flex-wrap items-center gap-2 p-3.5 rounded-2xl bg-sky-50/90 border border-sky-200/90">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800 mr-1">Month View:</span>
-          <button
-            type="button"
-            onclick="setStudentMonthFilter('ALL')"
-            class="px-3 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${
-              selectedMonthFilter === 'ALL'
-                ? 'bg-sky-600 text-white shadow-xs'
-                : 'bg-white text-sky-900 border border-sky-200 hover:bg-sky-100'
-            }"
-          >
-            All Months (${cachedPublishedFiles.length})
-          </button>
-          ${availableMonths.map(mKey => {
-            const active = selectedMonthFilter === mKey;
-            return `
+      const visibleFiles = (!isMonthView && selectedMonthFilter !== 'ALL')
+        ? scopedFiles.filter(f => String(f.month || '').trim() === selectedMonthFilter)
+        : scopedFiles;
+
+      const headerBarHtml = `
+        <div class="vault-view-enter space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-md">
+            <div class="flex items-center gap-3">
               <button
                 type="button"
-                onclick="setStudentMonthFilter('${escapeJsArg(mKey)}')"
+                onclick="closeVaultFolder()"
+                class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <span>&larr; All Folders</span>
+              </button>
+              <div>
+                <h4 class="text-sm sm:text-base font-extrabold leading-tight">${escapeHtml(folderBannerTitle)}</h4>
+                <p class="text-[11px] text-sky-100">${escapeHtml(folderBannerSubtitle)}</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold">
+              ${visibleFiles.length} ${visibleFiles.length === 1 ? 'File' : 'Files'}
+            </span>
+          </div>
+
+          ${(!isMonthView && subMonths.length > 1) ? `
+            <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-sky-50/90 border border-sky-200/90">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800 mr-1">Month:</span>
+              <button
+                type="button"
+                onclick="setStudentMonthFilter('ALL')"
                 class="px-3 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${
-                  active
+                  selectedMonthFilter === 'ALL'
                     ? 'bg-sky-600 text-white shadow-xs'
                     : 'bg-white text-sky-900 border border-sky-200 hover:bg-sky-100'
                 }"
               >
-                ${escapeHtml(formatMonthLabel(mKey))} (${monthCounts[mKey]})
+                All (${scopedFiles.length})
               </button>
-            `;
-          }).join('')}
+              ${subMonths.map(mKey => `
+                <button
+                  type="button"
+                  onclick="setStudentMonthFilter('${escapeJsArg(mKey)}')"
+                  class="px-3 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${
+                    selectedMonthFilter === mKey
+                      ? 'bg-sky-600 text-white shadow-xs'
+                      : 'bg-white text-sky-900 border border-sky-200 hover:bg-sky-100'
+                  }"
+                >
+                  ${escapeHtml(formatMonthLabel(mKey))} (${subMonthCounts[mKey]})
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
-      ` : '';
+      `;
 
-      const visibleFiles = selectedMonthFilter === 'ALL'
-        ? cachedPublishedFiles
-        : cachedPublishedFiles.filter(f => String(f.month || '').trim() === selectedMonthFilter);
+      let contentHtml = '';
+      if (isMonthView) {
+        const mShared = visibleFiles.filter(f => f.scope === 'shared');
+        const mPersonal = visibleFiles.filter(f => f.scope === 'student');
+        contentHtml = `
+          <div class="vault-view-enter space-y-5 mt-4">
+            ${mShared.length ? `
+              <div class="space-y-2.5">
+                <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-800">
+                  <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                  <span>Shared Docs (${mShared.length})</span>
+                </div>
+                <div class="space-y-2.5">${mShared.map(renderPdfRow).join('')}</div>
+              </div>
+            ` : ''}
+            ${mPersonal.length ? `
+              <div class="space-y-2.5">
+                <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-800">
+                  <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                  <span>${escapeHtml(authSession.studentFolder || 'Personal Folder')} (${mPersonal.length})</span>
+                </div>
+                <div class="space-y-2.5">${mPersonal.map(renderPdfRow).join('')}</div>
+              </div>
+            ` : ''}
+            ${(!mShared.length && !mPersonal.length) ? `
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-700">No files found for this month.</div>
+            ` : ''}
+          </div>
+        `;
+      } else {
+        contentHtml = `<div class="vault-view-enter mt-4">` + buildFolderSectionHtml(
+          folderBannerTitle,
+          activeVaultFolderKey === 'student' ? 'bg-blue-600' : 'bg-sky-500',
+          `No PDFs found in <b>${escapeHtml(folderBannerTitle)}</b> for <b>${escapeHtml(config.assignment)}</b>.`,
+          visibleFiles
+        ) + `</div>`;
+      }
 
-      const sharedFiles = visibleFiles.filter(f => f.scope === 'shared');
-      const personalFiles = visibleFiles.filter(f => f.scope === 'student');
-
-      const monthSuffix = selectedMonthFilter === 'ALL'
-        ? ''
-        : ` for <b>${escapeHtml(formatMonthLabel(selectedMonthFilter))}</b>`;
-
-      const sharedSectionHtml = buildFolderSectionHtml(
-        'Shared Docs',
-        'bg-sky-500',
-        `No shared PDFs in <b>Shared Docs</b>${monthSuffix} for <b>${escapeHtml(config.assignment)}</b>.`,
-        sharedFiles
-      );
-
-      const personalSectionHtml = buildFolderSectionHtml(
-        authSession.studentFolder || 'Personal Folder',
-        'bg-blue-600',
-        `No personal PDFs in <b>${escapeHtml(authSession.studentFolder || 'your folder')}</b>${monthSuffix} for <b>${escapeHtml(config.assignment)}</b>.`,
-        personalFiles
-      );
-
-      assignmentsPdfListEl.innerHTML = filterBarHtml + sharedSectionHtml + personalSectionHtml;
+      assignmentsPdfListEl.innerHTML = headerBarHtml + contentHtml;
     }
 
     async function fetchAuthorizedFolders() {
