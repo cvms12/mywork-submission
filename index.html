@@ -2473,6 +2473,20 @@
           'success'
         );
 
+        // Mirror submission into CVMS12 Student Hub (keeps ClassDrop Drive/OTP vault intact)
+        if (window.CVMS12Hub && window.CVMS12Hub.isAuthenticated()) {
+          window.CVMS12Hub.submitResult({
+            appId: 'mywork-submission',
+            externalRef: `classdrop:${config.assignment}:${authSession.rollNo}:${payload.submittedAt}`,
+            title: `ClassDrop Upload — ${result.folder || config.assignment}`,
+            topic: config.assignment || 'Assignment Upload',
+            status: 'submitted',
+            score: 100,
+            maxScore: 100,
+            details: { fileCount: encodedFiles.length, folder: result.folder || config.assignment, rollNo: authSession.rollNo }
+          });
+        }
+
         selectedFiles = [];
         renderFileList();
         document.getElementById('studentNotes').value = '';
@@ -2555,6 +2569,21 @@
     }
 
     restoreStudentSession();
+  </script>
+  <script src="https://cvms12.github.io/student-dashboard/sdk/platform-sdk.js"></script>
+  <script>
+    if (window.CVMS12Hub) {
+      window.addEventListener('DOMContentLoaded', () => {
+        window.CVMS12Hub.mountBadge({ appId: 'mywork-submission' });
+        const u = window.CVMS12Hub.getUser();
+        if (u) {
+          const n = document.getElementById('loginName');
+          const r = document.getElementById('loginRollNo');
+          if (n && !n.value && u.fullName) n.value = u.fullName;
+          if (r && !r.value && u.rollNo) r.value = u.rollNo;
+        }
+      });
+    }
   </script>
 </body>
 </html>
