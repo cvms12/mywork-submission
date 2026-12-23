@@ -2573,15 +2573,13 @@
   <script src="https://cvms12.github.io/student-dashboard/sdk/platform-sdk.js"></script>
   <script>
     if (window.CVMS12Hub) {
-      window.addEventListener('DOMContentLoaded', () => {
+      window.CVMS12Hub.requireLogin({ appId: 'mywork-submission' }).then((u) => {
+        if (!u) return;
         window.CVMS12Hub.mountBadge({ appId: 'mywork-submission' });
-        const u = window.CVMS12Hub.getUser();
-        if (u) {
-          const n = document.getElementById('loginName');
-          const r = document.getElementById('loginRollNo');
-          if (n && !n.value && u.fullName) n.value = u.fullName;
-          if (r && !r.value && u.rollNo) r.value = u.rollNo;
-        }
+        const n = document.getElementById('loginName');
+        const r = document.getElementById('loginRollNo');
+        if (n && !n.value && u.fullName) n.value = u.fullName;
+        if (r && !r.value && u.rollNo) r.value = u.rollNo;
       });
     }
   </script>
